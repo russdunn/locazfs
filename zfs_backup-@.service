@@ -1,0 +1,9 @@
+[Unit]
+Description=ZFS (local) Backup service for %i
+Requires=zfs.target
+After=zfs.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/scripts/node-MailBackup/zfs_backup-%i.env
+ExecStart=/opt/scripts/node-MailBackup/zfs_backup.mjs

@@ -1,0 +1,9 @@
+[Unit]
+Description=Scheduling for zfs_backup-@%i.service
+
+[Timer]
+OnCalendar=00:30 UTC
+Unit=zfs_backup-@%i.service
+
+[Install]
+WantedBy=timers.target
