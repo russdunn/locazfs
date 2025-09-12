@@ -12,6 +12,7 @@ const SOURCE_DATASET  = process.env.SOURCE_DATASET  ?? 'tank/mail';
 const SOURCE_SUFFIX   = process.env.SOURCE_SUFFIX   ?? 'daily'
 const TARGET_ROOT     = process.env.TARGET_ROOT     ?? '/mnt/backups/zfs_backups';
 const ZSTD_LEVEL      = process.env.ZSTD_LEVEL      ?? '4';
+const OUT_SUFFIX      = '.zfs.zst';
 
 // ---- derived ----
 const DS_SAFE         = SOURCE_DATASET.replaceAll('/', '_');  // tank_mail
@@ -83,7 +84,7 @@ async function ls_target(dir) {
   let directory = [];
   try { directory = await fs.readdir(dir); } catch {}
   for (const file of directory) {
-    if (file.endsWith('.zst')) payload.add(file.slice(0, -4));
+    if (file.endsWith(OUT_SUFFIX)) payload.add(file.slice(0, -OUT_SUFFIX.length));
   }; return payload;
 }
 
@@ -93,9 +94,9 @@ async function prune_target(dir, src_tags) {
   try { directory = await fs.readdir(dir); } catch {}
 
   for (const file of directory) {
-    if (!file.endsWith('.zst')) continue;
-    
-    const tag = file.slice(0, -4);
+    if (!file.endsWith(OUT_SUFFIX)) continue;
+
+    const tag = file.slice(0, -OUT_SUFFIX.length);
     if (!src.has(tag)) {
       const target = join(dir, file);
       log(`Prune ${target} (no longer on source)`);
@@ -254,7 +255,7 @@ async function acquire_lock() {
     for (const payload of source) {
       if (backed.has(payload)) continue;
 
-      const target = join(TARGET_DIR, `${payload}.zfs.zst`);
+      const target = join(TARGET_DIR, `${payload}${OUT_SUFFIX}`);
       await send_snapshot(SOURCE_DATASET, payload, target);
     }
 
